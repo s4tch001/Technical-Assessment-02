@@ -20,6 +20,7 @@ textarea {
   background: white;
   color: #17212b;
 }
+
 button,
 .button {
   border: 0;
@@ -70,7 +71,29 @@ th {
 .muted {
   color: #73808b;
 }
+#work-order-desc1 {
+  width: 100%;
+}
+.work-order-create-form {
+  display: grid;
+  grid-template-columns: minmax(130px, 1fr) minmax(160px, 1.2fr) minmax(170px, 1.25fr) minmax(145px, 1fr) minmax(170px, 1.1fr);
+  gap: 14px;
+}
+.work-order-create-form > label:nth-last-of-type(1) {
+  grid-column: 2 / 5;
+}
+.work-order-create-submit {
+  grid-column: 5;
+}
+
 @media (max-width: 650px) {
+  .work-order-create-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .work-order-create-form > label:nth-last-of-type(1),
+  .work-order-create-submit {
+    grid-column: 1;
+  }
   th:nth-child(3),
   td:nth-child(3) {
     display: none;

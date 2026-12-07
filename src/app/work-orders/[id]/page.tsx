@@ -4,7 +4,10 @@ import { getProfile } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import { saveWorkOrder, updateTechnicianOrder } from '@/app/actions';
 import { WorkOrderAssociations } from '@/components/work-order-associations';
-import { LocalScheduleDisplay, ScheduleTimeField } from '@/components/schedule-time';
+import {
+  LocalScheduleDisplay,
+  ScheduleTimeField,
+} from '@/components/schedule-time';
 import { DeleteWorkOrder } from '@/components/delete-work-order';
 export default async function WorkOrderDetails({
   params,
@@ -87,7 +90,9 @@ export default async function WorkOrderDetails({
             {(order.companies as unknown as { name: string } | null)?.name}
           </div>
         </div>
-        <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{order.description || 'No work description provided.'}</p>
+        <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+          {order.description || 'No work description provided.'}
+        </p>
       </section>
       <section className='panel'>
         <h2 style={{ marginTop: 0 }}>
@@ -124,9 +129,18 @@ export default async function WorkOrderDetails({
                 </select>
               </label>
               <WorkOrderAssociations
-                customers={(customers ?? []).map((customer) => ({ ...customer, name: customer.name ?? '' }))}
-                properties={(properties ?? []).map((property) => ({ ...property, address: property.address ?? '' }))}
-                technicians={(techs ?? []).map((technician) => ({ ...technician, full_name: technician.full_name ?? '' }))}
+                customers={(customers ?? []).map((customer) => ({
+                  ...customer,
+                  name: customer.name ?? '',
+                }))}
+                properties={(properties ?? []).map((property) => ({
+                  ...property,
+                  address: property.address ?? '',
+                }))}
+                technicians={(techs ?? []).map((technician) => ({
+                  ...technician,
+                  full_name: technician.full_name ?? '',
+                }))}
                 companyNames={{}}
                 companyId={order.company_id}
                 defaultCustomerId={order.customer_id}
@@ -142,6 +156,7 @@ export default async function WorkOrderDetails({
                 <input
                   type='text'
                   name='description'
+                  id='work-order-desc2'
                   maxLength={5000}
                   defaultValue={order.description ?? ''}
                   style={{ gridColumn: '1 / -1', width: '100%' }}
@@ -179,7 +194,10 @@ export default async function WorkOrderDetails({
         </form>
       </section>
       {admin && (
-        <section className='panel' style={{ marginTop: 18, borderColor: '#f1c2be' }}>
+        <section
+          className='panel'
+          style={{ marginTop: 18, borderColor: '#f1c2be' }}
+        >
           <h2 style={{ marginTop: 0 }}>Danger zone</h2>
           <p className='muted'>Permanently remove this work order.</p>
           <DeleteWorkOrder id={id} />

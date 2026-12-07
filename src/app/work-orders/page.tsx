@@ -4,7 +4,10 @@ import { getProfile } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import { saveWorkOrder } from '@/app/actions';
 import { WorkOrderAssociations } from '@/components/work-order-associations';
-import { LocalScheduleDisplay, ScheduleTimeField } from '@/components/schedule-time';
+import {
+  LocalScheduleDisplay,
+  ScheduleTimeField,
+} from '@/components/schedule-time';
 export default async function WorkOrders() {
   const profile = await getProfile();
   const supabase = await createClient();
@@ -59,10 +62,8 @@ export default async function WorkOrders() {
           <h2 style={{ marginTop: 0 }}>Create work order</h2>
           <form
             action={saveWorkOrder}
+            className='work-order-create-form'
             style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit,minmax(190px,1fr))',
-              gap: 12,
               alignItems: 'end',
             }}
           >
@@ -70,19 +71,18 @@ export default async function WorkOrders() {
               Title
               <input name='title' maxLength={180} required />
             </label>
-              <WorkOrderAssociations
-                customers={customers ?? []}
-                properties={properties ?? []}
-                technicians={techs ?? []}
-                companyNames={Object.fromEntries((companies ?? []).map((company) => [company.id, company.name]))}
-              />
-            <div style={{ display: 'grid', gap: 12, alignContent: 'start' }}>
-              <label>
-                Schedule
-                <ScheduleTimeField />
-              </label>
-              <button>Create work order</button>
-            </div>
+            <WorkOrderAssociations
+              customers={customers ?? []}
+              properties={properties ?? []}
+              technicians={techs ?? []}
+              companyNames={Object.fromEntries(
+                (companies ?? []).map((company) => [company.id, company.name]),
+              )}
+            />
+            <label>
+              Schedule
+              <ScheduleTimeField />
+            </label>
             <label>
               Status
               <select name='status'>
@@ -96,10 +96,11 @@ export default async function WorkOrders() {
               <input
                 type='text'
                 name='description'
+                id='work-order-desc1'
                 maxLength={5000}
-                style={{ gridColumn: '1 / -1', width: '100%' }}
               />
             </label>
+            <button type='submit' className='work-order-create-submit'>Create work order</button>
           </form>
         </section>
       )}
@@ -136,9 +137,11 @@ export default async function WorkOrders() {
                       ?.full_name ?? 'Unassigned'}
                   </td>
                   <td>
-                    {o.scheduled_date
-                      ? <LocalScheduleDisplay value={o.scheduled_date} />
-                      : '—'}
+                    {o.scheduled_date ? (
+                      <LocalScheduleDisplay value={o.scheduled_date} />
+                    ) : (
+                      '—'
+                    )}
                   </td>
                   <td>{o.status}</td>
                 </tr>
