@@ -21,7 +21,7 @@ export default async function Properties() {
   ]);
   return (
     <Shell>
-      <h1 style={{ fontSize: 34, margin: '0 0 22px' }}>Properties</h1>
+      <div className='page-heading'><div className='eyebrow'>SERVICE LOCATIONS</div><h1>Properties</h1><p className='page-intro'>Keep service addresses connected to the right customers.</p></div>
       <section className='panel' style={{ marginBottom: 20 }}>
         <h2 style={{ marginTop: 0 }}>Add property</h2>
         <form

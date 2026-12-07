@@ -31,16 +31,10 @@ export default async function Dashboard() {
           flexWrap: 'wrap',
         }}
       >
-        <div>
-          <div className='muted'>OPERATIONS OVERVIEW</div>
-          <h1 style={{ fontSize: 34, margin: '8px 0' }}>Dashboard</h1>
-          <p className='muted'>
-            {profile.role === 'corporate_admin'
-              ? 'Combined activity across both companies.'
-              : profile.role === 'technician'
-                ? 'Your assigned service workload.'
-                : 'Activity for your company.'}
-          </p>
+        <div className="page-heading">
+          <div className='eyebrow'>FIELD OPERATIONS</div>
+          <h1>Dashboard</h1>
+          {profile.role !== 'corporate_admin' && <p className='page-intro'>{profile.role === 'technician' ? 'Your assigned service workload.' : 'A current view of your company’s service work.'}</p>}
         </div>
         <Link className='button' href='/work-orders'>
           Open work orders
@@ -51,21 +45,14 @@ export default async function Dashboard() {
           Dashboard data could not be loaded. Check your database setup.
         </p>
       )}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit,minmax(160px,1fr))',
-          gap: 14,
-          margin: '24px 0',
-        }}
-      >
+      <div className='dashboard-summaries'>
         {statuses.map((s, i) => (
-          <div className='panel' key={s}>
-            <div className='muted'>{s.toUpperCase()}</div>
-            <div style={{ fontSize: 36, fontWeight: 700, marginTop: 10 }}>
+          <div className={`panel summary-card summary-${s.toLowerCase().replaceAll(' ', '-')}`} key={s}>
+            <div className='summary-label'>{s}</div>
+            <div className='summary-number'>
               {counts[s]}
             </div>
-            <div className='muted' style={{ fontSize: 13 }}>
+            <div className='summary-caption'>
               Work orders
             </div>
           </div>

@@ -1,78 +1,114 @@
-# Fieldwork — Multi-Company Work Order Management
+# Fieldwork — Work Order Management
 
-A small Next.js MVP for managing service customers, properties, work orders, technician assignments, schedules, and status across two independent fictional companies.
+Fieldwork is a multi-company work order app for managing customers, service locations, technician assignments, schedules, status updates, and status history for Company A and Company B.
 
-## Status and time box
+## Technology stack
 
-This repository contains an implementation starter built in this workspace. It has **not** been connected to a hosted Supabase project or deployed to Vercel; no valid project credentials, test accounts, or GitHub remote were provided. Therefore the app has not yet been verified against a live database, and no deployment URL or demo credentials can honestly be supplied. Record actual assessment development time separately; this environment cannot verify elapsed human time or guarantee the requested four-hour cap.
+- **Framework:** Next.js 15 App Router
+- **UI:** React 19, TypeScript, Tailwind CSS 3, responsive application CSS
+- **Authentication:** Supabase Auth with `@supabase/ssr`
+- **Database:** Supabase PostgreSQL, accessed with `@supabase/supabase-js`
+- **Authorization:** PostgreSQL Row Level Security (RLS), integrity constraints, triggers, and narrowly scoped database functions
+- **Testing:** Vitest with authenticated Supabase integration tests
+- **Hosting:** Vercel (configure from this repository)
+- **Source control:** Git and GitHub
 
-## Stack and features
+## Features and how to use the app
 
-- Next.js App Router, React, TypeScript, Tailwind CSS.
-- Supabase Auth sessions using `@supabase/ssr`, PostgreSQL, RLS, and the publishable/anon key.
-- Role-based dashboard and work order listing/detail pages.
-- Customer and property create/edit workflows; work order create/edit and technician status/notes workflows.
-- Server Actions use authenticated server Supabase clients. RLS remains the authorization boundary.
-- Responsive layouts, English-only copy, secure response headers.
+### Sign in
 
-## Roles and authorization
+Open `/login` and sign in with an account created by a Supabase project administrator. Public registration is not provided. Use the Logout button to end the session.
 
-- **Corporate administrator:** both companies; CRUD operations as implemented.
-- **Company administrator:** own company only; manages customers, properties, and work orders.
-- **Technician:** only assigned work orders; may change status/work/completion notes.
+### Dashboard
 
-SQL policies use the caller's profile and authenticated `auth.uid()`. `current_role`, `current_company_id`, and `can_access_company` are narrowly granted `SECURITY DEFINER` helpers with an empty search path to avoid profile-policy recursion. Composite foreign keys enforce same-company customer/property associations. A trigger verifies assigned technicians belong to the work order company and prevents technician changes to administrative order fields; a profile trigger protects role/company/id. Profile and company provisioning must be performed via Supabase trusted administration/SQL; there is no public registration or role-management page. No service-role key is used by the application.
+The dashboard displays status counts based only on records the signed-in user can access. Upcoming work excludes completed orders; completed orders appear in a separate history list. Corporate administrators see the combined authorized view across Company A and Company B.
 
-`admin_update_work_order` is a security-invoker RPC for administrative work-order edits. Normal technician updates go through RLS and the database trigger. RLS is enabled for all five tables.
+### Customers and properties
 
-## Database and provisioning
+Company and corporate administrators can add and edit customers. They can add and edit properties linked to a customer. For corporate administrators, property company ownership follows the selected customer.
 
-1. Create a Supabase project.
-2. Run `supabase/migrations/0001_schema.sql` in the Supabase SQL editor (or with Supabase CLI migrations).
-3. Run later SQL migrations in order, including `0002_admin_delete_work_orders.sql` for admin-only deletion and `0003_work_order_status_history.sql` for status history.
-4. Run `supabase/seed.sql`; this creates Company A and Company B.
-5. In Supabase Auth, invite/create the corporate administrator, both company administrators, and technicians. Use fictional, unique emails and generated passwords; disable public signup.
-6. Using the trusted SQL editor, assign `profiles` rows after company IDs are available. Example:
+### Work orders
 
-```sql
-insert into public.profiles (id, full_name, role, company_id)
-values
-  ('AUTH-USER-UUID', 'Corporate Administrator', 'corporate_admin', null);
+Administrators can create, edit, schedule, assign, search, and delete work orders. Customer selection filters the property and technician choices to the customer's company. Work-order search covers title, customer, property, technician, schedule, and status.
+
+Open a work order to see its details and status timeline. Assigned technicians can update status, work notes, and completion notes, but cannot change administrative fields. Administrators can delete an order from its edit page; a confirmation is required.
+
+## Roles and data access
+
+- **Corporate administrator:** access to both companies.
+- **Company administrator:** access to the assigned company only.
+- **Technician:** access to work orders assigned to their user, and permitted status and notes updates only.
+
+RLS enforces these scopes in the database, independently of navigation visibility. Composite foreign keys and database triggers enforce company relationships between customers, properties, orders, and assigned technicians. User role and company are provisioned by a trusted administrator in `public.profiles`; they are not editable from the application.
+
+## Requirements
+
+- Node.js 20 or later and npm
+- A Supabase project
+- Git (optional for local use; required for GitHub/Vercel integration)
+
+## Install and configure
+
+```bash
+git clone https://github.com/s4tch001/Technical-Assessment-02.git
+cd Technical-Assessment-02
+npm install
 ```
 
-For company users, use the exact Company A/B UUID in `company_id` and role `company_admin` or `technician`. Replace placeholders before execution. Add initial fictional customers/properties/orders using an authenticated admin session or trusted seeding. Do not distribute privileged credentials in Git.
+Create `.env.local` in the repository root:
 
-## Local setup
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-publishable-or-anon-key
+```
 
-Requirements: Node.js 20+ and npm.
+Use the Supabase Project URL and publishable/anon key. Never put a service-role key or database password in `.env.local`, frontend code, Git, or public hosting variables. `.env.local` is ignored by Git; `.env.example` contains placeholders only.
 
-```sh
-npm install
-cp .env.example .env.local
-# Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY from Supabase project settings
+## Supabase setup
+
+In the Supabase SQL Editor, run the SQL files in this order:
+
+1. `supabase/migrations/0001_schema.sql` — base tables, constraints, policies, and functions.
+2. `supabase/migrations/0002_admin_delete_work_orders.sql` — admin-only deletion.
+3. `supabase/migrations/0003_work_order_status_history.sql` — status audit table and automatic history trigger.
+4. `supabase/seed.sql` — inserts Company A and Company B.
+
+Create the corporate administrator, two company administrators, and technicians in **Authentication → Users**. Then use the trusted SQL Editor to add the corresponding profile rows with correct roles/company IDs. Do not enable public account registration for evaluator/demo accounts. The status-history migration adds a baseline event for existing work orders; it cannot reconstruct status changes that occurred before it was run.
+
+## Run locally
+
+```bash
 npm run dev
 ```
 
-Open http://localhost:3000. Sign in with accounts provisioned in Supabase Auth. Environment variables prefixed `NEXT_PUBLIC_` are public by design; only the publishable/anon key belongs there. Never place a service-role key or database password in client or deployment public variables.
+Open [http://localhost:3000](http://localhost:3000) and sign in with a provisioned user. Do not run `npm run dev` at the same time as `npm run build`; both use Next.js `.next` output.
 
-## Tests
+## Checks and tests
 
-`npm test` runs Vitest. The database integration suite uses real password-authenticated Supabase sessions and skips when required environment variables are missing. Populate the six `TEST_*` entries from `.env.example` only after creating users and assigning trusted profiles. Run against a dedicated test project; the test includes a status update on the first assigned test work order. Current integration coverage tests company-scoped reads, technician visibility, technician status update denial for protected edits/profile/customer changes, and invalid relation rejection. It does **not** yet provide exhaustive CRUD/dashboard integration coverage, exercise every company/technician pair, assert the other-technician lookup against stable seeded IDs, or cover production email abuse controls. Add isolated seeded fixtures before using destructive tests.
+```bash
+npm run lint
+npm test
+npm run build
+```
 
-## Vercel deployment
+The Vitest Supabase integration suite requires the test project URL/key plus the six `TEST_*` account email/password pairs shown as placeholders in `.env.example`. It uses real authenticated sessions. Without those variables, integration cases are skipped. Use a dedicated test project and test data before enabling tests that create or update records.
 
-Connect the GitHub repository to Vercel, set the two public Supabase variables in Vercel project settings, apply the migration/seed to hosted Supabase, configure Auth redirect URLs to the deployed domain, and provision fictional demo users. Deploy and verify each role using authenticated sessions. The deployment and invite-only demo account details remain external setup work; no URL or credentials are present yet.
+## Deploy to Vercel
 
-## Known limitations
+1. Push the GitHub repository to an account/team connected to Vercel.
+2. In Vercel, choose **Add New → Project**, import the repository, and keep the detected Next.js build settings.
+3. Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` to the Vercel environment settings for Preview and Production.
+4. Confirm all three SQL migrations and seed have been applied to the hosted Supabase project.
+5. Add the Vercel domain to Supabase Auth's allowed Site URL and redirect URLs.
+6. Deploy, then test corporate, company administrator, and assigned technician accounts on the live domain.
 
-- No live Supabase project, seeded demo data/accounts, Vercel deployment, or GitHub remote is available from this workspace.
-- Test suite requires a configured project and accounts; unavailable integration tests are reported as skipped, not passed.
-- Property and work-order forms use option lists loaded by RLS; corporate admin forms derive company from customer selection. UX could be improved with a dependent selection widget.
-- Customer/property edit forms are basic inline editors; validation errors in server actions are not yet rendered in a polished form-level feedback component.
-- No deletion, company/user administration UI, search/filtering, password reset, audit trail, rate limiting, or full lifecycle test fixtures.
-- The status-history migration seeds one baseline event per existing work order; previous transitions made before migration cannot be reconstructed.
-- Database direct insert/update permissions rely on RLS and integrity triggers; additional operational hardening and migration review are needed before production use.
+Do not add service-role keys to Vercel public environment variables. Provide evaluator credentials securely and separately; do not commit them to this repository.
 
-## AI-assisted development disclosure
+## Incomplete work and limitations
 
-OpenCode AI assistance was used in this environment to inspect the empty repository, draft implementation structure, SQL policies, app code, and documentation. No external planning/debugging tool or independent human review is evidenced by this workspace. The developer must review generated code, execute configured tests, and personally confirm understanding before assessment submission; this README does not claim those checks have already occurred.
+- Automated database tests have not been run against the current hosted Supabase project unless the integration test credentials are configured locally.
+- Vercel deployment and production domain/auth redirect setup must be completed in the connected Vercel account.
+- No in-app user/company provisioning, customer/property deletion, bulk operations, attachments, notification delivery, or audit export.
+- Search currently filters the authorized work-order rows loaded for the page; it is not server-paginated for very large datasets.
+- Status history captures changes after migration; older orders get only their current status as a baseline event.
+- There is no full automated end-to-end browser suite or completed manual assistive-technology audit.

@@ -52,7 +52,7 @@ export default async function WorkOrders() {
           gap: 12,
         }}
       >
-        <h1 style={{ fontSize: 34, margin: '0 0 22px' }}>Work orders</h1>
+        <div className='page-heading'><div className='eyebrow'>FIELD OPERATIONS</div><h1>Work orders</h1><p className='page-intro'>Plan, assign, and track service work.</p></div>
       </div>
       {profile.role !== 'technician' && (
         <section className='panel' style={{ marginBottom: 20 }}>

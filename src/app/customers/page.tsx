@@ -16,7 +16,7 @@ export default async function Customers() {
   ]);
   return (
     <Shell>
-      <h1 style={{ fontSize: 34, margin: '0 0 22px' }}>Customers</h1>
+      <div className='page-heading'><div className='eyebrow'>PEOPLE & ACCOUNTS</div><h1>Customers</h1><p className='page-intro'>Manage customer records for your authorized companies.</p></div>
       <section className='panel' style={{ marginBottom: 20 }}>
         <h2 style={{ marginTop: 0 }}>Add customer</h2>
         <form
