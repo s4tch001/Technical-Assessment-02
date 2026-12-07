@@ -3,6 +3,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { getProfile } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 
 function text(form: FormData, key: string) {
   return String(form.get(key) ?? '').trim();
@@ -169,4 +170,117 @@ export async function updateTechnicianOrder(form: FormData) {
   if (error) throw new Error('Unable to update assigned work order.');
   revalidatePath(`/work-orders/${id}`);
   revalidatePath('/dashboard');
+}
+
+async function peopleManager() {
+  const profile = await getProfile();
+  if (profile.role === 'technician') throw new Error('Not authorized');
+  return profile;
+}
+
+export async function createCompany(form: FormData) {
+  const profile = await peopleManager();
+  if (profile.role !== 'corporate_admin') throw new Error('Only corporate administrators can create companies.');
+  const name = text(form, 'name');
+  if (!name || name.length > 120) throw new Error('Enter a company name up to 120 characters.');
+  const admin = createAdminClient();
+  const { error } = await admin.from('companies').insert({ name, active: true });
+  if (error) throw new Error('Could not create company. The name may already be in use.');
+  revalidatePath('/people');
+}
+
+export async function updateCompany(form: FormData) {
+  const profile = await peopleManager();
+  if (profile.role !== 'corporate_admin') throw new Error('Only corporate administrators can edit companies.');
+  const id = text(form, 'id');
+  const name = text(form, 'name');
+  if (!id || !name || name.length > 120) throw new Error('Company ID and a valid name are required.');
+  const admin = createAdminClient();
+  const { error } = await admin.from('companies').update({ name }).eq('id', id);
+  if (error) throw new Error('Could not update company. The name may already be in use.');
+  revalidatePath('/people');
+}
+
+export async function setCompanyActive(form: FormData) {
+  const profile = await peopleManager();
+  if (profile.role !== 'corporate_admin') throw new Error('Only corporate administrators can manage companies.');
+  const id = text(form, 'id');
+  const active = text(form, 'active') === 'true';
+  if (!id) throw new Error('Company ID is required.');
+  const admin = createAdminClient();
+  const { data: company, error: companyError } = await admin.from('companies').select('id,active').eq('id', id).single();
+  if (companyError || !company) throw new Error('Company not found.');
+  const { error } = await admin.from('companies').update({ active }).eq('id', id);
+  if (error) throw new Error('Could not update company status.');
+  const { data: profiles, error: profilesError } = await admin.from('profiles').select('id,active').eq('company_id', id).in('role', ['company_admin', 'technician']);
+  if (profilesError) {
+    await admin.from('companies').update({ active: !active }).eq('id', id);
+    throw new Error('Could not update company account access. Company status was rolled back.');
+  }
+  for (const profile of profiles ?? []) {
+    const { error: authError } = await admin.auth.admin.updateUserById(profile.id, { ban_duration: active && profile.active ? 'none' : '876000h' });
+    if (authError) throw new Error('Company status was saved, but a user login could not be synchronized. Review account access.');
+  }
+  revalidatePath('/people');
+}
+
+export async function createTechnician(form: FormData) {
+  const manager = await peopleManager();
+  const fullName = text(form, 'full_name');
+  const email = text(form, 'email').toLowerCase();
+  const password = text(form, 'password');
+  const companyId = manager.role === 'corporate_admin' ? text(form, 'company_id') : manager.company_id;
+  if (!fullName || fullName.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 10 || !companyId) {
+    throw new Error('Provide a name, valid email, password of at least 10 characters, and company.');
+  }
+  const admin = createAdminClient();
+  const { data: company, error: companyError } = await admin.from('companies').select('id,active').eq('id', companyId).single();
+  if (companyError || !company?.active) throw new Error('Select an active company you are allowed to manage.');
+  if (manager.role === 'company_admin' && manager.company_id !== companyId) throw new Error('You can only manage technicians in your company.');
+  const { data: created, error: authError } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+  if (authError || !created.user) throw new Error('Could not create the technician login. The email may already be registered.');
+  const { error: profileError } = await admin.from('profiles').insert({ id: created.user.id, full_name: fullName, email, role: 'technician', company_id: companyId, active: true });
+  if (profileError) {
+    await admin.auth.admin.deleteUser(created.user.id);
+    throw new Error('Could not create the technician profile; the Auth account was rolled back.');
+  }
+  revalidatePath('/people');
+}
+
+export async function updateTechnician(form: FormData) {
+  const manager = await peopleManager();
+  const id = text(form, 'id');
+  const fullName = text(form, 'full_name');
+  const email = text(form, 'email').toLowerCase();
+  if (!id || !fullName || fullName.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Enter a name and valid email.');
+  const admin = createAdminClient();
+  let query = admin.from('profiles').select('id,company_id,role').eq('id', id).eq('role', 'technician');
+  if (manager.role === 'company_admin') query = query.eq('company_id', manager.company_id);
+  const { data: target, error: targetError } = await query.single();
+  if (targetError || !target) throw new Error('Technician not found or outside your company.');
+  const { error: authError } = await admin.auth.admin.updateUserById(id, { email, email_confirm: true });
+  if (authError) throw new Error('Could not update the technician email.');
+  const { error } = await admin.from('profiles').update({ full_name: fullName, email }).eq('id', id);
+  if (error) throw new Error('Could not update technician details.');
+  revalidatePath('/people');
+}
+
+export async function setTechnicianActive(form: FormData) {
+  const manager = await peopleManager();
+  const id = text(form, 'id');
+  const active = text(form, 'active') === 'true';
+  if (!id) throw new Error('Technician ID is required.');
+  const admin = createAdminClient();
+  let query = admin.from('profiles').select('id,company_id,role').eq('id', id).eq('role', 'technician');
+  if (manager.role === 'company_admin') query = query.eq('company_id', manager.company_id);
+  const { data: target, error: targetError } = await query.single();
+  if (targetError || !target) throw new Error('Technician not found or outside your company.');
+  const { error } = await admin.from('profiles').update({ active }).eq('id', id);
+  if (error) throw new Error('Could not update technician status.');
+  const { error: authError } = await admin.auth.admin.updateUserById(id, { ban_duration: active ? 'none' : '876000h' });
+  if (authError) {
+    await admin.from('profiles').update({ active: !active }).eq('id', id);
+    throw new Error('Could not update login access; profile status was rolled back.');
+  }
+  revalidatePath('/people');
 }

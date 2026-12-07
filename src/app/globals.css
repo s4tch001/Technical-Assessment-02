@@ -156,6 +156,9 @@ th {
 .button-secondary:hover { background: #f1f3ed; color: var(--ink); }
 .app-main { max-width: 1320px; margin: 0 auto; padding: 28px clamp(18px,4vw,48px) 56px; }
 .role-context { margin-bottom: 25px; color: #758078; font-size: 12px; font-weight: 600; letter-spacing: .035em; }
+.role-context { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.role-context > span:first-child { color: #455449; }
+.role-context-divider { color: #a4ada3; }
 .page-heading h1 { margin: 5px 0 8px; font-size: clamp(30px,4vw,42px); line-height: 1.1; letter-spacing: -.045em; font-weight: 700; text-wrap: balance; }
 .page-heading { margin-bottom: 22px; }
 .page-intro { margin: 0; color: var(--muted); }
@@ -181,6 +184,31 @@ input[type='search'] { margin-top: 7px; }
 .work-order-create-form input[type='search'] { margin-top: 0; }
 details summary { color: var(--green); cursor: pointer; font-weight: 650; }
 details form { padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: #fbfcf8; }
+.management-section { margin-bottom: 20px; }
+.section-heading { display: flex; justify-content: space-between; align-items: end; gap: 14px; margin-bottom: 20px; }
+.section-heading h2 { margin: 3px 0 0; font-size: 22px; }
+.record-count { color: var(--muted); font-size: 12px; }
+.management-create-form { display: grid; gap: 14px; align-items: end; padding: 17px; border: 1px solid var(--line); border-radius: 8px; background: #f7f8f2; }
+.company-create-form { grid-template-columns: minmax(0, 1fr) auto; }
+.technician-create-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.technician-create-form button { grid-column: 2; justify-self: end; }
+.management-create-form small { color: var(--muted); font-size: 11px; font-weight: 400; }
+.management-list { display: grid; gap: 10px; margin-top: 16px; }
+.management-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 13px; border: 1px solid var(--line); border-radius: 8px; }
+.management-inline-form { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: end; }
+.company-edit-label { min-width: 0; }
+.state-label { display: inline-flex; align-items: center; width: max-content; padding: 4px 8px; border-radius: 4px; font-size: 10px; line-height: 1.4; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
+.state-active { color: #315b49; background: #e8f0df; }
+.state-inactive { color: #80654c; background: #f2ebe0; }
+.is-inactive { opacity: .78; background: #f7f7f3; }
+.button-danger-quiet { color: #8b5147; background: transparent; border: 1px solid #e8d2ca; }
+.button-danger-quiet:hover { color: #733b31; background: #fbefeb; }
+.technician-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; padding: 16px; border: 1px solid var(--line); border-radius: 8px; align-items: end; }
+.technician-edit-form { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; align-items: end; }
+.technician-meta { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 12px; }
+.technician-actions { display: flex; justify-content: end; }
+.management-note { margin: 14px 2px 0; color: var(--muted); font-size: 12px; }
+.empty-state { padding: 26px; border: 1px dashed #d4ddd1; border-radius: 8px; color: var(--muted); text-align: center; }
 
 @media (min-width: 900px) {
   .dashboard-summaries { grid-template-columns: repeat(4, minmax(0,1fr)); }
@@ -208,4 +236,13 @@ details form { padding: 12px; border: 1px solid var(--line); border-radius: 8px;
   .summary-card { min-height: 118px; }
   .dashboard-summaries { gap: 9px; }
   table { min-width: 600px; }
+  .company-create-form, .technician-create-form { grid-template-columns: minmax(0,1fr); }
+  .technician-create-form button { grid-column: 1; justify-self: stretch; }
+  .management-row, .technician-card { grid-template-columns: minmax(0,1fr); }
+  .management-inline-form { grid-template-columns: minmax(0,1fr) auto; }
+  .management-inline-form .state-label { grid-column: 1; grid-row: 2; }
+  .management-row > form:last-child, .technician-card > form:last-child { justify-self: start; }
+  .technician-edit-form { grid-template-columns: minmax(0,1fr); }
+  .technician-actions { justify-content: stretch; }
+  .technician-actions button { width: 100%; }
 }

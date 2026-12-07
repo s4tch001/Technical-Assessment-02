@@ -22,6 +22,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
       ? ([
           ['/customers', 'Customers'],
           ['/properties', 'Properties'],
+          ['/people', profile.role === 'corporate_admin' ? 'People & companies' : 'Technicians'],
         ] as [string, string][])
       : []),
   ];
@@ -44,7 +45,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       <main className="app-main">
-        <div className='role-context'>{roleLabel}</div>
+        <div className='role-context'><span>{profile.email}</span><span className='role-context-divider' aria-hidden='true'>·</span><span>{roleLabel}</span></div>
         {children}
       </main>
     </div>

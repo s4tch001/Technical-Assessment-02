@@ -6,6 +6,7 @@ export type Profile = {
   full_name: string;
   role: 'corporate_admin' | 'company_admin' | 'technician';
   company_id: string | null;
+  email: string;
 };
 
 export async function getProfile(): Promise<Profile> {
@@ -16,11 +17,25 @@ export async function getProfile(): Promise<Profile> {
   if (!user) redirect('/login');
   const { data: profile, error } = await supabase
     .from('profiles')
-    .select('id,full_name,role,company_id')
+    .select('id,full_name,role,company_id,active')
     .eq('id', user.id)
     .single();
-  if (error || !profile) redirect('/login?error=profile');
-  return profile as Profile;
+  if (error || !profile || !profile.active) {
+    await supabase.auth.signOut();
+    redirect('/login?error=profile');
+  }
+  if (profile.company_id) {
+    const { data: company } = await supabase
+      .from('companies')
+      .select('active')
+      .eq('id', profile.company_id)
+      .maybeSingle();
+    if (!company?.active) {
+      await supabase.auth.signOut();
+      redirect('/login?error=profile');
+    }
+  }
+  return { ...profile, email: user.email ?? '' } as Profile;
 }
 
 export async function requireAdmin() {
