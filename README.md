@@ -76,6 +76,8 @@ npm run build
 
 Supabase integration tests require the test credentials in `.env.example`. Without them, those tests are skipped.
 
+Automated tests cover critical functionality and database security, including company isolation, technician permissions, protected fields, record relationships, and core work-order operations.
+
 ## Security and remaining work
 
 Basic security is implemented: authenticated sessions, backend role checks, RLS, company integrity constraints, technician field restrictions, and server-only Auth administration. **The project has not had a deep security assessment or penetration test.**
