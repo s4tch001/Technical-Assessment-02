@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import { saveWorkOrder, updateTechnicianOrder } from '@/app/actions';
 import { WorkOrderAssociations } from '@/components/work-order-associations';
 import { LocalScheduleDisplay, ScheduleTimeField } from '@/components/schedule-time';
+import { DeleteWorkOrder } from '@/components/delete-work-order';
 export default async function WorkOrderDetails({
   params,
 }: {
@@ -86,7 +87,7 @@ export default async function WorkOrderDetails({
             {(order.companies as unknown as { name: string } | null)?.name}
           </div>
         </div>
-        <p>{order.description || 'No work description provided.'}</p>
+        <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{order.description || 'No work description provided.'}</p>
       </section>
       <section className='panel'>
         <h2 style={{ marginTop: 0 }}>
@@ -139,8 +140,11 @@ export default async function WorkOrderDetails({
               <label>
                 Description
                 <input
+                  type='text'
                   name='description'
+                  maxLength={5000}
                   defaultValue={order.description ?? ''}
+                  style={{ gridColumn: '1 / -1', width: '100%' }}
                 />
               </label>
             </>
@@ -174,6 +178,13 @@ export default async function WorkOrderDetails({
           </button>
         </form>
       </section>
+      {admin && (
+        <section className='panel' style={{ marginTop: 18, borderColor: '#f1c2be' }}>
+          <h2 style={{ marginTop: 0 }}>Danger zone</h2>
+          <p className='muted'>Permanently remove this work order.</p>
+          <DeleteWorkOrder id={id} />
+        </section>
+      )}
     </Shell>
   );
 }

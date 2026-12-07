@@ -76,10 +76,13 @@ export default async function WorkOrders() {
                 technicians={techs ?? []}
                 companyNames={Object.fromEntries((companies ?? []).map((company) => [company.id, company.name]))}
               />
-            <label>
-              Schedule
-              <ScheduleTimeField />
-            </label>
+            <div style={{ display: 'grid', gap: 12, alignContent: 'start' }}>
+              <label>
+                Schedule
+                <ScheduleTimeField />
+              </label>
+              <button>Create work order</button>
+            </div>
             <label>
               Status
               <select name='status'>
@@ -90,9 +93,13 @@ export default async function WorkOrders() {
             </label>
             <label>
               Description
-              <input name='description' />
+              <input
+                type='text'
+                name='description'
+                maxLength={5000}
+                style={{ gridColumn: '1 / -1', width: '100%' }}
+              />
             </label>
-            <button>Create work order</button>
           </form>
         </section>
       )}

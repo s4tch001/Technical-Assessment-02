@@ -142,6 +142,17 @@ export async function saveWorkOrder(form: FormData) {
   revalidatePath('/dashboard');
   if (id) redirect(`/work-orders/${id}`);
 }
+export async function deleteWorkOrder(form: FormData) {
+  await admin();
+  const id = text(form, 'id');
+  if (!id) throw new Error('Work order ID is required.');
+  const supabase = await createClient();
+  const { error } = await supabase.from('work_orders').delete().eq('id', id);
+  if (error) throw new Error('Could not delete work order. It may not exist or be outside your company.');
+  revalidatePath('/work-orders');
+  revalidatePath('/dashboard');
+  redirect('/work-orders');
+}
 export async function updateTechnicianOrder(form: FormData) {
   const profile = await getProfile();
   if (profile.role !== 'technician') throw new Error('Not authorized');

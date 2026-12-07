@@ -29,9 +29,10 @@ SQL policies use the caller's profile and authenticated `auth.uid()`. `current_r
 
 1. Create a Supabase project.
 2. Run `supabase/migrations/0001_schema.sql` in the Supabase SQL editor (or with Supabase CLI migrations).
-3. Run `supabase/seed.sql`; this creates Company A and Company B.
-4. In Supabase Auth, invite/create the corporate administrator, both company administrators, and technicians. Use fictional, unique emails and generated passwords; disable public signup.
-5. Using the trusted SQL editor, assign `profiles` rows after company IDs are available. Example:
+3. Run later SQL migrations in order, including `supabase/migrations/0002_admin_delete_work_orders.sql`, to add admin-only work-order deletion.
+4. Run `supabase/seed.sql`; this creates Company A and Company B.
+5. In Supabase Auth, invite/create the corporate administrator, both company administrators, and technicians. Use fictional, unique emails and generated passwords; disable public signup.
+6. Using the trusted SQL editor, assign `profiles` rows after company IDs are available. Example:
 
 ```sql
 insert into public.profiles (id, full_name, role, company_id)
