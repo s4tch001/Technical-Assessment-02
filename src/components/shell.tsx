@@ -24,6 +24,10 @@ export async function Shell({ children }: { children: React.ReactNode }) {
         ]
       : []),
   ];
+  const roleLabel =
+    profile.role === 'corporate_admin'
+      ? 'Corporate administrator · Both companies'
+      : `${profile.role === 'company_admin' ? 'Company administrator' : 'Technician'} · ${company?.data?.name ?? 'Company'}`;
   return (
     <div style={{ minHeight: '100vh' }}>
       <header
@@ -63,8 +67,7 @@ export async function Shell({ children }: { children: React.ReactNode }) {
       </header>
       <main style={{ maxWidth: 1180, margin: '0 auto', padding: '30px 20px' }}>
         <div className='muted' style={{ fontSize: 13, marginBottom: 20 }}>
-          {profile.full_name} · {profile.role.replace('_', ' ')}
-          {company ? ` · ${company.data?.name ?? ''}` : ' · All companies'}
+          {roleLabel}
         </div>
         {children}
       </main>

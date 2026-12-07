@@ -71,6 +71,10 @@ th {
 .muted {
   color: #73808b;
 }
+.resizable-notes {
+  min-height: 64px;
+  resize: vertical;
+}
 #work-order-desc1 {
   width: 100%;
 }

@@ -90,7 +90,15 @@ export default async function WorkOrderDetails({
             {(order.companies as unknown as { name: string } | null)?.name}
           </div>
         </div>
-        <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+        <p
+          style={{
+            whiteSpace: 'pre-wrap',
+            overflowWrap: 'anywhere',
+            marginTop: 26,
+            marginBottom: 4,
+            lineHeight: 1.65,
+          }}
+        >
           {order.description || 'No work description provided.'}
         </p>
       </section>
@@ -176,7 +184,8 @@ export default async function WorkOrderDetails({
             Work notes
             <textarea
               name='work_notes'
-              rows={4}
+              rows={2}
+              className='resizable-notes'
               defaultValue={order.work_notes ?? ''}
             />
           </label>
@@ -184,7 +193,8 @@ export default async function WorkOrderDetails({
             Completion notes
             <textarea
               name='completion_notes'
-              rows={4}
+              rows={2}
+              className='resizable-notes'
               defaultValue={order.completion_notes ?? ''}
             />
           </label>
