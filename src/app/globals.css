@@ -191,6 +191,10 @@ details form { padding: 12px; border: 1px solid var(--line); border-radius: 8px;
 .management-create-form { display: grid; gap: 14px; align-items: end; padding: 17px; border: 1px solid var(--line); border-radius: 8px; background: #f7f8f2; }
 .company-create-form { grid-template-columns: minmax(0, 1fr) auto; }
 .technician-create-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.technician-name-field, .technician-create-form > label:first-child { grid-column: 1 / -1; }
+.technician-email-field, .technician-password-field { grid-row: 2; }
+.technician-email-field { grid-column: 1; }
+.technician-password-field { grid-column: 2; }
 .technician-create-form button { grid-column: 2; justify-self: end; }
 .management-create-form small { color: var(--muted); font-size: 11px; font-weight: 400; }
 .management-list { display: grid; gap: 10px; margin-top: 16px; }
@@ -237,6 +241,7 @@ details form { padding: 12px; border: 1px solid var(--line); border-radius: 8px;
   .dashboard-summaries { gap: 9px; }
   table { min-width: 600px; }
   .company-create-form, .technician-create-form { grid-template-columns: minmax(0,1fr); }
+  .technician-name-field, .technician-email-field, .technician-password-field, .technician-create-form > label:first-child { grid-column: 1; grid-row: auto; }
   .technician-create-form button { grid-column: 1; justify-self: stretch; }
   .management-row, .technician-card { grid-template-columns: minmax(0,1fr); }
   .management-inline-form { grid-template-columns: minmax(0,1fr) auto; }

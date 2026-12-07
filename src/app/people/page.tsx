@@ -56,9 +56,9 @@ export default async function PeoplePage() {
         <div className="section-heading"><div><div className="eyebrow">TEAM ACCESS</div><h2>Add technician</h2></div></div>
         <form action={createTechnician} className="management-create-form technician-create-form">
           {profile.role === 'corporate_admin' && <label>Company<select name="company_id" required defaultValue="">{companies?.filter((company) => company.active).map((company) => <option key={company.id} value={company.id}>{company.name}</option>)}</select></label>}
-          <label>Full name<input name="full_name" maxLength={120} autoComplete="name" placeholder="Technician name" required /></label>
-          <label>Email<input name="email" type="email" autoComplete="email" placeholder="name@example.com" required /></label>
-          <label>Temporary password<input name="password" type="password" minLength={10} autoComplete="new-password" required /><small>At least 10 characters. Share it securely with the technician.</small></label>
+          <label className="technician-name-field">Full name<input name="full_name" maxLength={120} autoComplete="name" placeholder="Technician name" required /></label>
+          <label className="technician-email-field">Email<input name="email" type="email" autoComplete="email" placeholder="name@example.com" required /></label>
+          <label className="technician-password-field">Temporary password<input name="password" type="password" minLength={10} autoComplete="new-password" required /><small>At least 10 characters. Share it securely with the technician.</small></label>
           <button type="submit">Create technician</button>
         </form>
         <div className="management-list">
