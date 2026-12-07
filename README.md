@@ -29,7 +29,7 @@ SQL policies use the caller's profile and authenticated `auth.uid()`. `current_r
 
 1. Create a Supabase project.
 2. Run `supabase/migrations/0001_schema.sql` in the Supabase SQL editor (or with Supabase CLI migrations).
-3. Run later SQL migrations in order, including `supabase/migrations/0002_admin_delete_work_orders.sql`, to add admin-only work-order deletion.
+3. Run later SQL migrations in order, including `0002_admin_delete_work_orders.sql` for admin-only deletion and `0003_work_order_status_history.sql` for status history.
 4. Run `supabase/seed.sql`; this creates Company A and Company B.
 5. In Supabase Auth, invite/create the corporate administrator, both company administrators, and technicians. Use fictional, unique emails and generated passwords; disable public signup.
 6. Using the trusted SQL editor, assign `profiles` rows after company IDs are available. Example:
@@ -70,6 +70,7 @@ Connect the GitHub repository to Vercel, set the two public Supabase variables i
 - Property and work-order forms use option lists loaded by RLS; corporate admin forms derive company from customer selection. UX could be improved with a dependent selection widget.
 - Customer/property edit forms are basic inline editors; validation errors in server actions are not yet rendered in a polished form-level feedback component.
 - No deletion, company/user administration UI, search/filtering, password reset, audit trail, rate limiting, or full lifecycle test fixtures.
+- The status-history migration seeds one baseline event per existing work order; previous transitions made before migration cannot be reconstructed.
 - Database direct insert/update permissions rely on RLS and integrity triggers; additional operational hardening and migration review are needed before production use.
 
 ## AI-assisted development disclosure

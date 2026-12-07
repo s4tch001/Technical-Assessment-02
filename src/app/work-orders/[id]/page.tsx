@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import { saveWorkOrder, updateTechnicianOrder } from '@/app/actions';
 import { WorkOrderAssociations } from '@/components/work-order-associations';
 import {
+  LocalDateTimeDisplay,
   LocalScheduleDisplay,
   ScheduleTimeField,
 } from '@/components/schedule-time';
@@ -23,6 +24,7 @@ export default async function WorkOrderDetails({
     { data: properties },
     { data: techs },
     { data: companies },
+    { data: statusHistory, error: statusHistoryError },
   ] = await Promise.all([
     supabase
       .from('work_orders')
@@ -50,6 +52,12 @@ export default async function WorkOrderDetails({
     profile.role === 'corporate_admin'
       ? supabase.from('companies').select('id,name').order('name')
       : Promise.resolve({ data: [] }),
+    supabase
+      .from('work_order_status_history')
+      .select('id,previous_status,new_status,changed_at,profiles(full_name)')
+      .eq('work_order_id', id)
+      .order('changed_at', { ascending: true })
+      .order('id', { ascending: true }),
   ]);
   if (error || !order) notFound();
   const admin = profile.role !== 'technician';
@@ -101,6 +109,28 @@ export default async function WorkOrderDetails({
         >
           {order.description || 'No work description provided.'}
         </p>
+      </section>
+      <section className='panel' style={{ marginBottom: 18 }}>
+        <h2 style={{ marginTop: 0 }}>Status history</h2>
+        {statusHistoryError ? (
+          <p className='muted'>Status history is not available yet. Apply database migration 0003 to enable it.</p>
+        ) : statusHistory?.length ? (
+          <ol className='status-history'>
+            {statusHistory.map((event) => (
+              <li key={event.id}>
+                <span className='status-history-dot' aria-hidden='true' />
+                <div>
+                  <strong>{event.new_status}</strong>
+                  <div className='muted' style={{ fontSize: 13, marginTop: 4 }}>
+                    {event.previous_status ? `${event.previous_status} → ${event.new_status}` : 'Work order created'}
+                    {' · '}<LocalDateTimeDisplay value={event.changed_at} />
+                    {event.profiles && ` · ${(event.profiles as unknown as { full_name: string }).full_name}`}
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ol>
+        ) : <p className='muted'>No status changes recorded.</p>}
       </section>
       <section className='panel'>
         <h2 style={{ marginTop: 0 }}>

@@ -49,3 +49,12 @@ export function LocalScheduleDisplay({ value }: { value: string | null }) {
   }, [value])
   return <>{display}</>
 }
+
+export function LocalDateTimeDisplay({ value }: { value: string }) {
+  const [display, setDisplay] = useState('')
+  useEffect(() => {
+    const date = new Date(value)
+    setDisplay(Number.isNaN(date.getTime()) ? '—' : date.toLocaleString())
+  }, [value])
+  return <time dateTime={value}>{display}</time>
+}

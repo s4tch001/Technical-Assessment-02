@@ -8,7 +8,7 @@ export default async function Dashboard() {
   const supabase = await createClient();
   const { data: orders, error } = await supabase
     .from('work_orders')
-    .select('id,status,title,scheduled_date,customers(name)')
+    .select('id,status,title,scheduled_date,updated_at,customers(name)')
     .order('scheduled_date', { ascending: true });
   const counts = Object.fromEntries(
     statuses.map((status) => [
@@ -16,6 +16,10 @@ export default async function Dashboard() {
       orders?.filter((order) => order.status === status).length ?? 0,
     ]),
   );
+  const upcoming = orders?.filter((order) => order.status !== 'Completed') ?? [];
+  const completedHistory = (orders ?? [])
+    .filter((order) => order.status === 'Completed')
+    .sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime());
   return (
     <Shell>
       <div
@@ -69,7 +73,7 @@ export default async function Dashboard() {
       </div>
       <section className='panel'>
         <h2 style={{ marginTop: 0 }}>Upcoming work</h2>
-        {orders?.length ? (
+        {upcoming.length ? (
           <div style={{ overflowX: 'auto' }}>
             <table>
               <thead>
@@ -81,7 +85,7 @@ export default async function Dashboard() {
                 </tr>
               </thead>
               <tbody>
-                {orders.slice(0, 6).map((o) => (
+                {upcoming.slice(0, 6).map((o) => (
                   <tr key={o.id}>
                     <td>
                       <Link href={`/work-orders/${o.id}`}>{o.title}</Link>
@@ -102,9 +106,33 @@ export default async function Dashboard() {
             </table>
           </div>
         ) : (
-          <p className='muted'>No work orders are available yet.</p>
+          <p className='muted'>No upcoming work orders.</p>
         )}
+      </section>
+      <section className='panel' style={{ marginTop: 18 }}>
+        <h2 style={{ marginTop: 0 }}>Completed work history</h2>
+        {completedHistory.length ? (
+          <div style={{ overflowX: 'auto' }}>
+            <table>
+              <thead><tr><th>Work order</th><th>Customer</th><th>Completed</th><th>Status</th></tr></thead>
+              <tbody>
+                {completedHistory.slice(0, 8).map((o) => (
+                  <tr key={o.id}>
+                    <td><Link href={`/work-orders/${o.id}`}>{o.title}</Link></td>
+                    <td>{(o.customers as unknown as { name: string } | null)?.name ?? '—'}</td>
+                    <td><LocalDateDisplay value={o.updated_at} /></td>
+                    <td>{o.status}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : <p className='muted'>No completed work orders yet.</p>}
       </section>
     </Shell>
   );
+}
+
+function LocalDateDisplay({ value }: { value: string }) {
+  return <time dateTime={value}>{new Date(value).toLocaleDateString('en-US')}</time>;
 }
