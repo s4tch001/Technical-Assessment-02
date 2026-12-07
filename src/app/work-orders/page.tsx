@@ -1,13 +1,10 @@
-import Link from 'next/link';
 import { Shell } from '@/components/shell';
 import { getProfile } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import { saveWorkOrder } from '@/app/actions';
 import { WorkOrderAssociations } from '@/components/work-order-associations';
-import {
-  LocalScheduleDisplay,
-  ScheduleTimeField,
-} from '@/components/schedule-time';
+import { ScheduleTimeField } from '@/components/schedule-time';
+import { SearchableWorkOrders } from '@/components/searchable-work-orders';
 export default async function WorkOrders() {
   const profile = await getProfile();
   const supabase = await createClient();
@@ -106,50 +103,14 @@ export default async function WorkOrders() {
       )}
       {error && <p role='alert'>Unable to load work orders.</p>}
       <section className='panel'>
-        <div style={{ overflowX: 'auto' }}>
-          <table>
-            <thead>
-              <tr>
-                <th>Work order</th>
-                <th>Customer / property</th>
-                <th>Technician</th>
-                <th>Schedule</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {orders?.map((o) => (
-                <tr key={o.id}>
-                  <td>
-                    <Link href={`/work-orders/${o.id}`}>{o.title}</Link>
-                  </td>
-                  <td>
-                    {(o.customers as unknown as { name: string } | null)?.name}
-                    <div className='muted'>
-                      {
-                        (o.properties as unknown as { address: string } | null)
-                          ?.address
-                      }
-                    </div>
-                  </td>
-                  <td>
-                    {(o.profiles as unknown as { full_name: string } | null)
-                      ?.full_name ?? 'Unassigned'}
-                  </td>
-                  <td>
-                    {o.scheduled_date ? (
-                      <LocalScheduleDisplay value={o.scheduled_date} />
-                    ) : (
-                      '—'
-                    )}
-                  </td>
-                  <td>{o.status}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        {!orders?.length && <p className='muted'>No work orders found.</p>}
+        <SearchableWorkOrders
+          orders={(orders ?? []).map((order) => ({
+            ...order,
+            customers: order.customers as unknown as { name: string } | null,
+            properties: order.properties as unknown as { address: string } | null,
+            profiles: order.profiles as unknown as { full_name: string } | null,
+          }))}
+        />
       </section>
     </Shell>
   );
